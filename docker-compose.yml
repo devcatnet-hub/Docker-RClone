@@ -1,0 +1,49 @@
+version: "3.8"
+services:
+  rclone:
+    image: deathwalker66/rclone
+    container_name: DEV.RClone
+    hostname: dev-rclone  # Buena práctica añadir hostname
+    volumes:
+      - type: bind
+        source: ./CFG
+        target: /CFG
+      - type: bind
+        source: ./SCP
+        target: /SCP
+      - type: bind
+        source: /mnt/Dock/Com
+        target: /COM
+      - type: bind
+        source: ./DAT
+        target: /DAT
+      - type: bind
+        source: ./LOG
+        target: /var/log
+    ports:
+      - target: 22
+        published: 32422
+        protocol: tcp
+        mode: host
+      - target: 5572
+        published: 5572
+        protocol: tcp
+        mode: host  # Puerto web de RClone (RC)
+    networks:
+      - catnet
+    env_file: 
+      - .env
+    restart: unless-stopped
+    privileged: true
+    cap_add:
+      - SYS_ADMIN
+    devices:
+      - /dev/fuse
+    security_opt:
+      - no-new-privileges:false  # RClone necesita privilegios para FUSE
+      - apparmor:unconfined
+
+networks:
+  catnet:
+    name: catnet
+    external: true
