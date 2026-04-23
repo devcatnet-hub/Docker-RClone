@@ -17,9 +17,6 @@ services:
       - type: bind
         source: ./DAT
         target: /DAT
-      - type: bind
-        source: ./LOG
-        target: /var/log
     ports:
       - target: 22
         published: 32422
